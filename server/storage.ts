@@ -320,6 +320,7 @@ export class MemStorage implements IStorage {
       image: insertFruit.image || null,
       description: insertFruit.description || null,
       trendPercentage: insertFruit.trendPercentage || null,
+      trend: insertFruit.trend || "stable",
     };
     this.fruits.set(id, fruit);
     return fruit;

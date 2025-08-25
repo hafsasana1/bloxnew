@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { HandCoins, Handshake, Calculator, X } from "lucide-react";
+import { HandCoins, Handshake, Calculator, X, RotateCcw, Trash2 } from "lucide-react";
 import type { Fruit } from "@shared/schema";
 import TradeAnalysis from "./trade-analysis";
 import { formatValue } from "@/lib/trading-utils";
@@ -123,6 +123,20 @@ export default function TradingCalculator() {
     calculateTradeMutation.mutate(tradeData);
   };
 
+  const clearAll = () => {
+    setSelectedOffer([]);
+    setSelectedRequest([]);
+    setTradeResult(null);
+    setSearchOffer("");
+    setSearchRequest("");
+    setRarityFilterOffer("all");
+    setRarityFilterRequest("all");
+    toast({
+      title: "Calculator Reset",
+      description: "All selections have been cleared",
+    });
+  };
+
   const getTotalValue = (fruits: Fruit[]) => {
     return fruits.reduce((sum, fruit) => sum + parseFloat(fruit.tradingValue), 0);
   };
@@ -147,6 +161,27 @@ export default function TradingCalculator() {
 
   return (
     <div>
+      {/* Header with Reset Button */}
+      <div className="flex justify-between items-center mb-6">
+        <div>
+          <h2 className="text-3xl font-bold bg-gradient-to-r from-gaming-blue to-gaming-purple bg-clip-text text-transparent">
+            Trading Calculator
+          </h2>
+          <p className="text-gray-400">Calculate fair trades with the 40% rule</p>
+        </div>
+        {(selectedOffer.length > 0 || selectedRequest.length > 0) && (
+          <Button
+            onClick={clearAll}
+            variant="outline"
+            className="bg-gaming-slate/30 hover:bg-gaming-danger/20 border-gaming-danger/30 hover:border-gaming-danger text-gaming-danger"
+            data-testid="clear-all-button"
+          >
+            <Trash2 className="mr-2" size={16} />
+            Clear All
+          </Button>
+        )}
+      </div>
+
       <div className="grid lg:grid-cols-2 gap-8">
         {/* Your Offer */}
         <div className="glass-morphism rounded-xl p-6 hover:scale-[1.02] transition-transform duration-300" data-testid="offer-section">
@@ -187,29 +222,34 @@ export default function TradingCalculator() {
             </div>
 
             {/* Selected Fruits Display */}
-            <div className="min-h-[120px] bg-gaming-slate/30 rounded-lg p-4 border-2 border-dashed border-white/10" data-testid="selected-offer">
+            <div className="min-h-[140px] bg-gradient-to-br from-gaming-slate/30 to-gaming-blue/10 rounded-lg p-4 border-2 border-dashed border-gaming-blue/30" data-testid="selected-offer">
               {selectedOffer.length === 0 ? (
                 <div className="text-center text-gray-400 py-8">
-                  <HandCoins className="mx-auto mb-2" size={32} />
-                  <p>Click fruits below to add them to your offer</p>
-                  <p className="text-xs">Up to 4 items per trade</p>
+                  <HandCoins className="mx-auto mb-3 text-gaming-blue" size={40} />
+                  <p className="font-medium mb-1">Add Fruits to Your Offer</p>
+                  <p className="text-xs opacity-70">Search and click fruits below • Max 4 items</p>
                 </div>
               ) : (
-                <div className="grid grid-cols-2 gap-2">
-                  {selectedOffer.map((fruit) => (
-                    <div key={fruit.id} className="flex items-center justify-between bg-gaming-slate/50 rounded-lg p-2" data-testid={`selected-offer-${fruit.name.toLowerCase()}`}>
-                      <div>
-                        <div className="font-medium text-sm">{fruit.name}</div>
-                        <div className="text-xs text-gray-400">{formatValue(parseFloat(fruit.tradingValue))}</div>
+                <div className="space-y-2">
+                  {selectedOffer.map((fruit, index) => (
+                    <div key={fruit.id} className={`flex items-center justify-between bg-gradient-to-r from-gaming-slate/60 to-gaming-blue/20 rounded-lg p-3 border-l-4 rarity-${fruit.rarity} transition-all hover:scale-[1.02]`} data-testid={`selected-offer-${fruit.name.toLowerCase()}`}>
+                      <div className="flex items-center space-x-3">
+                        <div className={`w-8 h-8 ${getRarityColor(fruit.rarity)} rounded-lg flex items-center justify-center`}>
+                          <span className="text-white text-xs font-bold">{fruit.name.charAt(0)}</span>
+                        </div>
+                        <div>
+                          <div className="font-medium text-sm">{fruit.name}</div>
+                          <div className="text-xs text-gaming-gold font-medium">{formatValue(parseFloat(fruit.tradingValue))}</div>
+                        </div>
                       </div>
                       <Button
                         size="sm"
                         variant="ghost"
                         onClick={() => removeFromOffer(fruit.id)}
-                        className="h-6 w-6 p-0 text-gaming-danger hover:bg-gaming-danger/20"
+                        className="h-8 w-8 p-0 text-gaming-danger hover:bg-gaming-danger/20 rounded-full"
                         data-testid={`remove-offer-${fruit.name.toLowerCase()}`}
                       >
-                        <X size={12} />
+                        <X size={14} />
                       </Button>
                     </div>
                   ))}
@@ -219,35 +259,49 @@ export default function TradingCalculator() {
 
             {/* Available Fruits */}
             {searchOffer && (
-              <div className="max-h-48 overflow-y-auto space-y-2" data-testid="available-offer-fruits">
-                {filteredOfferFruits.slice(0, 6).map((fruit) => (
+              <div className="max-h-56 overflow-y-auto space-y-2 pr-2" data-testid="available-offer-fruits">
+                {filteredOfferFruits.slice(0, 8).map((fruit) => (
                   <div
                     key={fruit.id}
                     onClick={() => addToOffer(fruit)}
-                    className="flex items-center justify-between p-2 bg-gaming-slate/30 rounded-lg cursor-pointer hover:bg-gaming-slate/50 transition-colors"
+                    className={`flex items-center justify-between p-3 bg-gradient-to-r from-gaming-slate/40 to-gaming-blue/10 rounded-lg cursor-pointer hover:from-gaming-slate/60 hover:to-gaming-blue/20 transition-all hover:scale-[1.02] border-l-4 rarity-${fruit.rarity}`}
                     data-testid={`fruit-offer-${fruit.name.toLowerCase()}`}
                   >
-                    <div>
-                      <div className="font-medium">{fruit.name}</div>
-                      <div className="text-sm text-gray-400">
-                        <Badge className={`${getRarityColor(fruit.rarity)} text-white mr-2`}>
-                          {fruit.rarity}
-                        </Badge>
-                        {formatValue(parseFloat(fruit.tradingValue))}
+                    <div className="flex items-center space-x-3">
+                      <div className={`w-10 h-10 ${getRarityColor(fruit.rarity)} rounded-lg flex items-center justify-center`}>
+                        <span className="text-white text-sm font-bold">{fruit.name.charAt(0)}</span>
+                      </div>
+                      <div>
+                        <div className="font-medium">{fruit.name}</div>
+                        <div className="text-sm flex items-center space-x-2">
+                          <Badge className={`${getRarityColor(fruit.rarity)} text-white text-xs px-2 py-0.5`}>
+                            {fruit.rarity}
+                          </Badge>
+                          <span className="text-gaming-gold font-medium">{formatValue(parseFloat(fruit.tradingValue))}</span>
+                        </div>
                       </div>
                     </div>
+                    <div className="text-gaming-blue font-medium text-sm">+</div>
                   </div>
                 ))}
+                {filteredOfferFruits.length > 8 && (
+                  <div className="text-center text-xs text-gray-400 py-2">
+                    Showing 8 of {filteredOfferFruits.length} results
+                  </div>
+                )}
               </div>
             )}
 
             {/* Offer Total */}
-            <div className="bg-gradient-to-r from-gaming-blue/20 to-gaming-purple/20 rounded-lg p-4" data-testid="offer-total">
+            <div className="bg-gradient-to-r from-gaming-blue/30 to-gaming-purple/30 rounded-lg p-4 border border-gaming-blue/30" data-testid="offer-total">
               <div className="flex justify-between items-center">
-                <span className="font-medium">Total Value:</span>
-                <span className="text-xl font-bold text-gaming-gold">
-                  {formatValue(getTotalValue(selectedOffer))}
-                </span>
+                <span className="font-medium text-gray-200">Your Offer Total:</span>
+                <div className="text-right">
+                  <div className="text-2xl font-bold text-gaming-gold">
+                    {formatValue(getTotalValue(selectedOffer))}
+                  </div>
+                  <div className="text-xs text-gray-400">{selectedOffer.length} item{selectedOffer.length !== 1 ? 's' : ''}</div>
+                </div>
               </div>
             </div>
           </div>
@@ -292,29 +346,34 @@ export default function TradingCalculator() {
             </div>
 
             {/* Selected Fruits Display */}
-            <div className="min-h-[120px] bg-gaming-slate/30 rounded-lg p-4 border-2 border-dashed border-white/10" data-testid="selected-request">
+            <div className="min-h-[140px] bg-gradient-to-br from-gaming-slate/30 to-gaming-purple/10 rounded-lg p-4 border-2 border-dashed border-gaming-purple/30" data-testid="selected-request">
               {selectedRequest.length === 0 ? (
                 <div className="text-center text-gray-400 py-8">
-                  <Handshake className="mx-auto mb-2" size={32} />
-                  <p>Click fruits below to add them to their request</p>
-                  <p className="text-xs">Up to 4 items per trade</p>
+                  <Handshake className="mx-auto mb-3 text-gaming-purple" size={40} />
+                  <p className="font-medium mb-1">Add Items They Want</p>
+                  <p className="text-xs opacity-70">Search and click fruits below • Max 4 items</p>
                 </div>
               ) : (
-                <div className="grid grid-cols-2 gap-2">
-                  {selectedRequest.map((fruit) => (
-                    <div key={fruit.id} className="flex items-center justify-between bg-gaming-slate/50 rounded-lg p-2" data-testid={`selected-request-${fruit.name.toLowerCase()}`}>
-                      <div>
-                        <div className="font-medium text-sm">{fruit.name}</div>
-                        <div className="text-xs text-gray-400">{formatValue(parseFloat(fruit.tradingValue))}</div>
+                <div className="space-y-2">
+                  {selectedRequest.map((fruit, index) => (
+                    <div key={fruit.id} className={`flex items-center justify-between bg-gradient-to-r from-gaming-slate/60 to-gaming-purple/20 rounded-lg p-3 border-l-4 rarity-${fruit.rarity} transition-all hover:scale-[1.02]`} data-testid={`selected-request-${fruit.name.toLowerCase()}`}>
+                      <div className="flex items-center space-x-3">
+                        <div className={`w-8 h-8 ${getRarityColor(fruit.rarity)} rounded-lg flex items-center justify-center`}>
+                          <span className="text-white text-xs font-bold">{fruit.name.charAt(0)}</span>
+                        </div>
+                        <div>
+                          <div className="font-medium text-sm">{fruit.name}</div>
+                          <div className="text-xs text-gaming-gold font-medium">{formatValue(parseFloat(fruit.tradingValue))}</div>
+                        </div>
                       </div>
                       <Button
                         size="sm"
                         variant="ghost"
                         onClick={() => removeFromRequest(fruit.id)}
-                        className="h-6 w-6 p-0 text-gaming-danger hover:bg-gaming-danger/20"
+                        className="h-8 w-8 p-0 text-gaming-danger hover:bg-gaming-danger/20 rounded-full"
                         data-testid={`remove-request-${fruit.name.toLowerCase()}`}
                       >
-                        <X size={12} />
+                        <X size={14} />
                       </Button>
                     </div>
                   ))}
@@ -324,35 +383,49 @@ export default function TradingCalculator() {
 
             {/* Available Fruits */}
             {searchRequest && (
-              <div className="max-h-48 overflow-y-auto space-y-2" data-testid="available-request-fruits">
-                {filteredRequestFruits.slice(0, 6).map((fruit) => (
+              <div className="max-h-56 overflow-y-auto space-y-2 pr-2" data-testid="available-request-fruits">
+                {filteredRequestFruits.slice(0, 8).map((fruit) => (
                   <div
                     key={fruit.id}
                     onClick={() => addToRequest(fruit)}
-                    className="flex items-center justify-between p-2 bg-gaming-slate/30 rounded-lg cursor-pointer hover:bg-gaming-slate/50 transition-colors"
+                    className={`flex items-center justify-between p-3 bg-gradient-to-r from-gaming-slate/40 to-gaming-purple/10 rounded-lg cursor-pointer hover:from-gaming-slate/60 hover:to-gaming-purple/20 transition-all hover:scale-[1.02] border-l-4 rarity-${fruit.rarity}`}
                     data-testid={`fruit-request-${fruit.name.toLowerCase()}`}
                   >
-                    <div>
-                      <div className="font-medium">{fruit.name}</div>
-                      <div className="text-sm text-gray-400">
-                        <Badge className={`${getRarityColor(fruit.rarity)} text-white mr-2`}>
-                          {fruit.rarity}
-                        </Badge>
-                        {formatValue(parseFloat(fruit.tradingValue))}
+                    <div className="flex items-center space-x-3">
+                      <div className={`w-10 h-10 ${getRarityColor(fruit.rarity)} rounded-lg flex items-center justify-center`}>
+                        <span className="text-white text-sm font-bold">{fruit.name.charAt(0)}</span>
+                      </div>
+                      <div>
+                        <div className="font-medium">{fruit.name}</div>
+                        <div className="text-sm flex items-center space-x-2">
+                          <Badge className={`${getRarityColor(fruit.rarity)} text-white text-xs px-2 py-0.5`}>
+                            {fruit.rarity}
+                          </Badge>
+                          <span className="text-gaming-gold font-medium">{formatValue(parseFloat(fruit.tradingValue))}</span>
+                        </div>
                       </div>
                     </div>
+                    <div className="text-gaming-purple font-medium text-sm">+</div>
                   </div>
                 ))}
+                {filteredRequestFruits.length > 8 && (
+                  <div className="text-center text-xs text-gray-400 py-2">
+                    Showing 8 of {filteredRequestFruits.length} results
+                  </div>
+                )}
               </div>
             )}
 
             {/* Request Total */}
-            <div className="bg-gradient-to-r from-gaming-purple/20 to-gaming-gold/20 rounded-lg p-4" data-testid="request-total">
+            <div className="bg-gradient-to-r from-gaming-purple/30 to-gaming-gold/30 rounded-lg p-4 border border-gaming-purple/30" data-testid="request-total">
               <div className="flex justify-between items-center">
-                <span className="font-medium">Total Value:</span>
-                <span className="text-xl font-bold text-gaming-gold">
-                  {formatValue(getTotalValue(selectedRequest))}
-                </span>
+                <span className="font-medium text-gray-200">Their Request Total:</span>
+                <div className="text-right">
+                  <div className="text-2xl font-bold text-gaming-gold">
+                    {formatValue(getTotalValue(selectedRequest))}
+                  </div>
+                  <div className="text-xs text-gray-400">{selectedRequest.length} item{selectedRequest.length !== 1 ? 's' : ''}</div>
+                </div>
               </div>
             </div>
           </div>
