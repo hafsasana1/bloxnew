@@ -147,15 +147,15 @@ export default function TradingCalculator() {
   const renderSlots = (items: Fruit[], isOffer: boolean) => {
     const slots = [];
     
-    // Add Item button as first slot
+    // Add Item button as first slot - matching the reference design exactly
     slots.push(
       <div
         key="add-button"
         onClick={() => setShowAddModal(isOffer ? 'offer' : 'request')}
-        className="w-24 h-24 border-2 border-dashed border-gaming-purple/50 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-gaming-purple transition-colors bg-gaming-slate/20 hover:bg-gaming-purple/10"
+        className="aspect-square border-2 border-dashed border-gaming-purple/60 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-gaming-purple hover:bg-gaming-purple/10 transition-all bg-transparent"
         data-testid={`add-${isOffer ? 'offer' : 'request'}-button`}
       >
-        <Plus className="text-gaming-purple mb-1" size={20} />
+        <Plus className="text-gaming-purple mb-1" size={24} />
         <span className="text-xs text-gaming-purple font-medium">Add Item</span>
       </div>
     );
@@ -166,26 +166,25 @@ export default function TradingCalculator() {
         <div
           key={item.id}
           onClick={() => isOffer ? removeFromOffer(item.id) : removeFromRequest(item.id)}
-          className="w-24 h-24 bg-gaming-slate/50 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:bg-gaming-slate/70 transition-colors relative group"
+          className="aspect-square bg-gaming-slate/60 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:bg-gaming-slate/80 transition-colors relative group p-2"
           data-testid={`${isOffer ? 'offer' : 'request'}-item-${item.name.toLowerCase()}`}
         >
           {item.image && (
-            <img src={item.image} alt={item.name} className="w-16 h-16 object-cover rounded" />
+            <img src={item.image} alt={item.name} className="w-full h-full object-cover rounded" />
           )}
           <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center">
-            <X className="text-white" size={16} />
+            <X className="text-white" size={20} />
           </div>
-          <span className="text-xs text-center mt-1 truncate w-full px-1">{item.name}</span>
         </div>
       );
     });
 
-    // Fill remaining slots (up to 12 total)
+    // Fill remaining slots to make exactly 12 total - matching the 4x3 grid in reference
     while (slots.length < 12) {
       slots.push(
         <div
           key={`empty-${slots.length}`}
-          className="w-24 h-24 bg-gaming-slate/30 rounded-lg"
+          className="aspect-square bg-gaming-slate/40 rounded-lg"
         />
       );
     }
@@ -234,8 +233,8 @@ export default function TradingCalculator() {
             </div>
           </div>
 
-          {/* Item Slots Grid */}
-          <div className="grid grid-cols-4 gap-3 p-4 bg-gaming-slate/20 rounded-lg">
+          {/* Item Slots Grid - 4x3 grid exactly like reference */}
+          <div className="grid grid-cols-4 gap-2 p-4 bg-gaming-slate/20 rounded-lg">
             {renderSlots(selectedOffer, true)}
           </div>
         </div>
@@ -277,8 +276,8 @@ export default function TradingCalculator() {
             </div>
           </div>
 
-          {/* Item Slots Grid */}
-          <div className="grid grid-cols-4 gap-3 p-4 bg-gaming-slate/20 rounded-lg">
+          {/* Item Slots Grid - 4x3 grid exactly like reference */}
+          <div className="grid grid-cols-4 gap-2 p-4 bg-gaming-slate/20 rounded-lg">
             {renderSlots(selectedRequest, false)}
           </div>
         </div>
@@ -355,23 +354,81 @@ export default function TradingCalculator() {
         </div>
       )}
 
-      {/* Calculate Button and Results */}
-      <div className="text-center space-y-6">
+      {/* Results Section - matching reference design */}
+      <div className="bg-gaming-slate/20 rounded-lg p-6 text-center">
+        <div className="text-2xl font-bold mb-4">
+          {!tradeResult ? (
+            <span className="text-gray-400">Neutral</span>
+          ) : (
+            <span className={
+              tradeResult.analysis.status === 'fair' ? 'text-gaming-success' :
+              tradeResult.analysis.status === 'win' ? 'text-gaming-gold' : 'text-gaming-danger'
+            }>
+              {tradeResult.analysis.status === 'fair' ? 'Fair Trade' :
+               tradeResult.analysis.status === 'win' ? 'Big Win' : 'Loss'}
+            </span>
+          )}
+        </div>
+
+        <div className="grid grid-cols-3 gap-4 items-center mb-6">
+          {/* Your Offer Summary */}
+          <div className="bg-gaming-slate/30 rounded-lg p-4">
+            <div className="text-sm text-gray-400 mb-1">Your Offer</div>
+            <div className="text-xl font-bold text-white">{Math.floor(getTotalValue(selectedOffer) / 1000000)}</div>
+            <div className="text-xs text-gray-400">Demand: {selectedOffer.length}/10</div>
+            <div className="text-xs text-gray-400">Price: {Math.floor(getTotalValue(selectedOffer) / 1000000)}</div>
+          </div>
+
+          {/* VS */}
+          <div className="text-2xl font-bold text-gaming-purple">vs</div>
+
+          {/* Their Offer Summary */}
+          <div className="bg-gaming-slate/30 rounded-lg p-4">
+            <div className="text-sm text-gray-400 mb-1">Their Offer</div>
+            <div className="text-xl font-bold text-white">{Math.floor(getTotalValue(selectedRequest) / 1000000)}</div>
+            <div className="text-xs text-gray-400">Demand: {selectedRequest.length}/10</div>
+            <div className="text-xs text-gray-400">Price: {Math.floor(getTotalValue(selectedRequest) / 1000000)}</div>
+          </div>
+        </div>
+
+        {/* Calculate Button */}
         <Button
           onClick={calculateTrade}
           disabled={calculateTradeMutation.isPending || selectedOffer.length === 0 || selectedRequest.length === 0}
-          className="bg-gradient-to-r from-gaming-blue to-gaming-purple hover:from-gaming-purple hover:to-gaming-gold px-8 py-3 rounded-lg font-bold text-lg transition-all duration-300 hover:scale-105"
+          className="bg-gradient-to-r from-gaming-blue to-gaming-purple hover:from-gaming-purple hover:to-gaming-gold px-8 py-3 rounded-lg font-bold text-lg transition-all duration-300 hover:scale-105 mb-4"
           data-testid="calculate-trade-button"
         >
           {calculateTradeMutation.isPending ? "Calculating..." : "Calculate Trade"}
         </Button>
 
-        {/* Trade Analysis */}
-        <TradeAnalysis
-          tradeResult={tradeResult}
-          onCalculate={calculateTrade}
-          isCalculating={calculateTradeMutation.isPending}
-        />
+        {/* Additional Details */}
+        {tradeResult && (
+          <div className="text-sm text-gray-400 space-y-1">
+            <p>Difference: {tradeResult.analysis.difference > 0 ? '+' : ''}{tradeResult.analysis.difference}%</p>
+            <p className={tradeResult.analysis.isWithinRule ? 'text-gaming-success' : 'text-gaming-danger'}>
+              {tradeResult.analysis.isWithinRule ? 'Within 40% rule' : 'Outside 40% rule'}
+            </p>
+          </div>
+        )}
+
+        {/* Reset Calculator */}
+        <div className="mt-4">
+          <Button
+            onClick={() => {
+              setSelectedOffer([]);
+              setSelectedRequest([]);
+              setTradeResult(null);
+              toast({
+                title: "Calculator Reset",
+                description: "All selections cleared",
+              });
+            }}
+            variant="outline"
+            className="bg-gaming-slate/30 hover:bg-gaming-slate/50 border-gaming-slate text-gray-400 hover:text-white"
+          >
+            Reset Calculator
+          </Button>
+        </div>
       </div>
     </div>
   );
