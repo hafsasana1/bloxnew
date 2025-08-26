@@ -1,0 +1,975 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blox Fruits Values Calculator - Modern Trading Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'gaming-dark': '#0A0E1A',
+                        'gaming-slate': '#1A1F2E',
+                        'gaming-blue': '#4F46E5',
+                        'gaming-purple': '#8B5CF6',
+                        'gaming-gold': '#F59E0B',
+                        'gaming-success': '#10B981',
+                        'gaming-danger': '#EF4444'
+                    },
+                    fontFamily: {
+                        'gaming': ['Inter', 'system-ui', 'sans-serif']
+                    },
+                    animation: {
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                        'float': 'float 6s ease-in-out infinite',
+                        'particle': 'particle 8s linear infinite'
+                    }
+                }
+            }
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @keyframes glow {
+            from { box-shadow: 0 0 20px rgba(79, 70, 229, 0.3); }
+            to { box-shadow: 0 0 30px rgba(79, 70, 229, 0.6); }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        @keyframes particle {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+        .glass-morphism {
+            backdrop-filter: blur(16px) saturate(180%);
+            background-color: rgba(26, 31, 46, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.125);
+        }
+        .particle {
+            position: fixed;
+            width: 4px;
+            height: 4px;
+            background: linear-gradient(45deg, #4F46E5, #8B5CF6);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: particle 8s linear infinite;
+        }
+        .fruit-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            transition: all 0.3s ease;
+        }
+        .rarity-mythical { border-left: 4px solid #F59E0B; }
+        .rarity-legendary { border-left: 4px solid #8B5CF6; }
+        .rarity-rare { border-left: 4px solid #4F46E5; }
+        .rarity-uncommon { border-left: 4px solid #10B981; }
+        .rarity-common { border-left: 4px solid #6B7280; }
+        
+        .trend-up { color: #10B981; }
+        .trend-down { color: #EF4444; }
+        .trend-stable { color: #F59E0B; }
+    </style>
+</head>
+<body class="bg-gaming-dark text-white font-gaming min-h-screen overflow-x-hidden">
+    <!-- Animated Background Particles -->
+    <div class="fixed inset-0 pointer-events-none">
+        <div class="particle" style="left: 10%; animation-delay: 0s;"></div>
+        <div class="particle" style="left: 20%; animation-delay: 1s;"></div>
+        <div class="particle" style="left: 30%; animation-delay: 2s;"></div>
+        <div class="particle" style="left: 40%; animation-delay: 3s;"></div>
+        <div class="particle" style="left: 50%; animation-delay: 4s;"></div>
+        <div class="particle" style="left: 60%; animation-delay: 5s;"></div>
+        <div class="particle" style="left: 70%; animation-delay: 6s;"></div>
+        <div class="particle" style="left: 80%; animation-delay: 7s;"></div>
+        <div class="particle" style="left: 90%; animation-delay: 0.5s;"></div>
+    </div>
+
+    <!-- @COMPONENT: Header [navigation and branding] -->
+    <header class="relative z-10 glass-morphism border-b border-white/10">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-gaming-blue to-gaming-purple rounded-lg flex items-center justify-center animate-glow">
+                        <i class="fas fa-calculator text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold bg-gradient-to-r from-gaming-blue to-gaming-purple bg-clip-text text-transparent">
+                            Blox Fruits Calculator
+                        </h1>
+                        <p class="text-xs text-gray-400">Modern Trading Tool</p>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-6">
+                    <nav class="flex space-x-6">
+                        <a href="#calculator" class="text-gray-300 hover:text-gaming-blue transition-colors">Calculator</a>
+                        <a href="#values" class="text-gray-300 hover:text-gaming-blue transition-colors">Values</a>
+                        <a href="#trends" class="text-gray-300 hover:text-gaming-blue transition-colors">Trends</a>
+                    </nav>
+                </div>
+                <button class="md:hidden text-white">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <!-- @COMPONENT: Hero [main calculator interface] -->
+    <main class="relative z-10 container mx-auto px-4 py-8">
+        <!-- Hero Section -->
+        <div class="text-center mb-12">
+            <h2 class="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-gaming-blue via-gaming-purple to-gaming-gold bg-clip-text text-transparent animate-float">
+                Ultimate Trading Calculator
+            </h2>
+            <p class="text-gray-400 text-lg max-w-2xl mx-auto mb-6">
+                Calculate fair trades with our comprehensive database of 41 Blox Fruits. Updated daily with real market values.
+            </p>
+            <div class="flex flex-wrap justify-center gap-4 mb-8">
+                <div class="glass-morphism px-4 py-2 rounded-lg">
+                    <i class="fas fa-sync-alt text-gaming-blue mr-2"></i>
+                    <span class="text-sm">Updated Daily</span>
+                </div>
+                <div class="glass-morphism px-4 py-2 rounded-lg">
+                    <i class="fas fa-shield-alt text-gaming-success mr-2"></i>
+                    <span class="text-sm">40% Trade Rule</span>
+                </div>
+                <div class="glass-morphism px-4 py-2 rounded-lg">
+                    <i class="fas fa-mobile-alt text-gaming-purple mr-2"></i>
+                    <span class="text-sm">Mobile Friendly</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trading Calculator Section -->
+        <section id="calculator" class="mb-12">
+            <div class="grid lg:grid-cols-2 gap-8">
+                <!-- Your Offer -->
+                <div class="glass-morphism rounded-xl p-6 hover:scale-[1.02] transition-transform duration-300">
+                    <h3 class="text-2xl font-bold mb-6 flex items-center">
+                        <i class="fas fa-hand-holding text-gaming-blue mr-3"></i>
+                        Your Offer
+                    </h3>
+                    <div class="space-y-4">
+                        <!-- @STATE: selectedOffer:array = [] -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="space-y-2">
+                                <label class="block text-sm font-medium text-gray-300">Search Fruits</label>
+                                <div class="relative">
+                                    <input type="text" placeholder="Type fruit name..." 
+                                           class="w-full bg-gaming-slate/50 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:border-gaming-blue focus:outline-none focus:ring-2 focus:ring-gaming-blue/20"
+                                           data-bind="searchOffer" data-mock="true">
+                                    <i class="fas fa-search absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                                </div>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="block text-sm font-medium text-gray-300">Filter by Rarity</label>
+                                <select class="w-full bg-gaming-slate/50 border border-white/10 rounded-lg px-4 py-3 text-white focus:border-gaming-blue focus:outline-none focus:ring-2 focus:ring-gaming-blue/20"
+                                        data-bind="rarityFilter" data-mock="true">
+                                    <option value="">All Rarities</option>
+                                    <option value="mythical">Mythical</option>
+                                    <option value="legendary">Legendary</option>
+                                    <option value="rare">Rare</option>
+                                    <option value="uncommon">Uncommon</option>
+                                    <option value="common">Common</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Selected Fruits Display -->
+                        <div class="min-h-[120px] bg-gaming-slate/30 rounded-lg p-4 border-2 border-dashed border-white/10">
+                            <div class="text-center text-gray-400 py-8" data-mock="true">
+                                <i class="fas fa-plus-circle text-3xl mb-2"></i>
+                                <p>Click fruits below to add them to your offer</p>
+                                <p class="text-xs">Up to 4 items per trade</p>
+                            </div>
+                        </div>
+
+                        <!-- Offer Total -->
+                        <div class="bg-gradient-to-r from-gaming-blue/20 to-gaming-purple/20 rounded-lg p-4">
+                            <div class="flex justify-between items-center">
+                                <span class="font-medium">Total Value:</span>
+                                <span class="text-xl font-bold text-gaming-gold" data-bind="offerTotal" data-mock="true">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Their Request -->
+                <div class="glass-morphism rounded-xl p-6 hover:scale-[1.02] transition-transform duration-300">
+                    <h3 class="text-2xl font-bold mb-6 flex items-center">
+                        <i class="fas fa-handshake text-gaming-purple mr-3"></i>
+                        Their Request
+                    </h3>
+                    <div class="space-y-4">
+                        <!-- @STATE: selectedRequest:array = [] -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="space-y-2">
+                                <label class="block text-sm font-medium text-gray-300">Search Fruits</label>
+                                <div class="relative">
+                                    <input type="text" placeholder="Type fruit name..." 
+                                           class="w-full bg-gaming-slate/50 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:border-gaming-purple focus:outline-none focus:ring-2 focus:ring-gaming-purple/20"
+                                           data-bind="searchRequest" data-mock="true">
+                                    <i class="fas fa-search absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                                </div>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="block text-sm font-medium text-gray-300">Filter by Rarity</label>
+                                <select class="w-full bg-gaming-slate/50 border border-white/10 rounded-lg px-4 py-3 text-white focus:border-gaming-purple focus:outline-none focus:ring-2 focus:ring-gaming-purple/20"
+                                        data-bind="rarityFilterRequest" data-mock="true">
+                                    <option value="">All Rarities</option>
+                                    <option value="mythical">Mythical</option>
+                                    <option value="legendary">Legendary</option>
+                                    <option value="rare">Rare</option>
+                                    <option value="uncommon">Uncommon</option>
+                                    <option value="common">Common</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Selected Fruits Display -->
+                        <div class="min-h-[120px] bg-gaming-slate/30 rounded-lg p-4 border-2 border-dashed border-white/10">
+                            <div class="text-center text-gray-400 py-8" data-mock="true">
+                                <i class="fas fa-plus-circle text-3xl mb-2"></i>
+                                <p>Click fruits below to add them to their request</p>
+                                <p class="text-xs">Up to 4 items per trade</p>
+                            </div>
+                        </div>
+
+                        <!-- Request Total -->
+                        <div class="bg-gradient-to-r from-gaming-purple/20 to-gaming-gold/20 rounded-lg p-4">
+                            <div class="flex justify-between items-center">
+                                <span class="font-medium">Total Value:</span>
+                                <span class="text-xl font-bold text-gaming-gold" data-bind="requestTotal" data-mock="true">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trade Analysis -->
+            <div class="mt-8 glass-morphism rounded-xl p-6">
+                <h3 class="text-2xl font-bold mb-6 flex items-center">
+                    <i class="fas fa-chart-line text-gaming-gold mr-3"></i>
+                    Trade Analysis
+                </h3>
+                
+                <div class="grid md:grid-cols-3 gap-6">
+                    <!-- Trade Status -->
+                    <div class="text-center p-6 bg-gaming-slate/30 rounded-lg">
+                        <div class="w-16 h-16 bg-gradient-to-br from-gaming-success to-gaming-blue rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-balance-scale text-2xl" data-mock="true"></i>
+                        </div>
+                        <h4 class="font-bold text-lg mb-2" data-bind="tradeStatus" data-mock="true">FAIR</h4>
+                        <p class="text-sm text-gray-400">Within 40% difference rule</p>
+                    </div>
+
+                    <!-- Value Difference -->
+                    <div class="text-center p-6 bg-gaming-slate/30 rounded-lg">
+                        <div class="w-16 h-16 bg-gradient-to-br from-gaming-gold to-gaming-purple rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-percentage text-2xl"></i>
+                        </div>
+                        <h4 class="font-bold text-lg mb-2" data-bind="valueDifference" data-mock="true">0%</h4>
+                        <p class="text-sm text-gray-400">Value difference</p>
+                    </div>
+
+                    <!-- Recommendation -->
+                    <div class="text-center p-6 bg-gaming-slate/30 rounded-lg">
+                        <div class="w-16 h-16 bg-gradient-to-br from-gaming-blue to-gaming-success rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-thumbs-up text-2xl" data-mock="true"></i>
+                        </div>
+                        <h4 class="font-bold text-lg mb-2" data-bind="recommendation" data-mock="true">GO FOR IT</h4>
+                        <p class="text-sm text-gray-400">Trade recommendation</p>
+                    </div>
+                </div>
+
+                <!-- Calculate Button -->
+                <div class="text-center mt-8">
+                    <button class="bg-gradient-to-r from-gaming-blue to-gaming-purple hover:from-gaming-purple hover:to-gaming-gold px-8 py-4 rounded-lg font-bold text-lg transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-gaming-blue/25"
+                            data-event="click:calculateTrade" data-implementation="Should validate and calculate trade values">
+                        <i class="fas fa-calculator mr-2"></i>
+                        Calculate Trade
+                    </button>
+                </div>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: Hero -->
+
+        <!-- @COMPONENT: FruitDatabase [comprehensive fruit listing] -->
+        <section id="values" class="mb-12">
+            <div class="text-center mb-8">
+                <h3 class="text-3xl font-bold mb-4 bg-gradient-to-r from-gaming-blue to-gaming-purple bg-clip-text text-transparent">
+                    Complete Fruit Database
+                </h3>
+                <p class="text-gray-400">All 41 Blox Fruits with real-time trading values and market trends</p>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
+                <div class="glass-morphism p-4 text-center rounded-lg">
+                    <div class="text-2xl font-bold text-gaming-gold" data-mock="true">41</div>
+                    <div class="text-sm text-gray-400">Total Fruits</div>
+                </div>
+                <div class="glass-morphism p-4 text-center rounded-lg">
+                    <div class="text-2xl font-bold text-gaming-gold" data-mock="true">2</div>
+                    <div class="text-sm text-gray-400">Mythical</div>
+                </div>
+                <div class="glass-morphism p-4 text-center rounded-lg">
+                    <div class="text-2xl font-bold text-gaming-purple" data-mock="true">8</div>
+                    <div class="text-sm text-gray-400">Legendary</div>
+                </div>
+                <div class="glass-morphism p-4 text-center rounded-lg">
+                    <div class="text-2xl font-bold text-gaming-blue" data-mock="true">15</div>
+                    <div class="text-sm text-gray-400">Rare</div>
+                </div>
+                <div class="glass-morphism p-4 text-center rounded-lg">
+                    <div class="text-2xl font-bold text-gaming-success" data-mock="true">16</div>
+                    <div class="text-sm text-gray-400">Common/Uncommon</div>
+                </div>
+            </div>
+
+            <!-- Search and Filter Bar -->
+            <div class="glass-morphism p-6 rounded-xl mb-8">
+                <div class="grid md:grid-cols-4 gap-4">
+                    <div class="relative">
+                        <input type="text" placeholder="Search fruits..." 
+                               class="w-full bg-gaming-slate/50 border border-white/10 rounded-lg px-4 py-3 pl-10 text-white placeholder-gray-400 focus:border-gaming-blue focus:outline-none focus:ring-2 focus:ring-gaming-blue/20"
+                               data-bind="fruitSearch" data-mock="true">
+                        <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                    <select class="bg-gaming-slate/50 border border-white/10 rounded-lg px-4 py-3 text-white focus:border-gaming-blue focus:outline-none"
+                            data-bind="rarityFilter" data-mock="true">
+                        <option value="">All Rarities</option>
+                        <option value="mythical">Mythical</option>
+                        <option value="legendary">Legendary</option>
+                        <option value="rare">Rare</option>
+                        <option value="uncommon">Uncommon</option>
+                        <option value="common">Common</option>
+                    </select>
+                    <select class="bg-gaming-slate/50 border border-white/10 rounded-lg px-4 py-3 text-white focus:border-gaming-blue focus:outline-none"
+                            data-bind="sortBy" data-mock="true">
+                        <option value="value-desc">Highest Value</option>
+                        <option value="value-asc">Lowest Value</option>
+                        <option value="name">A-Z</option>
+                        <option value="rarity">By Rarity</option>
+                    </select>
+                    <select class="bg-gaming-slate/50 border border-white/10 rounded-lg px-4 py-3 text-white focus:border-gaming-blue focus:outline-none"
+                            data-bind="trendFilter" data-mock="true">
+                        <option value="">All Trends</option>
+                        <option value="up">Rising</option>
+                        <option value="down">Falling</option>
+                        <option value="stable">Stable</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Fruit Grid -->
+            <!-- @MAP: fruits.map(fruit => ( -->
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Top Mythical Fruits -->
+                <div class="fruit-card glass-morphism rounded-xl p-6 rarity-mythical cursor-pointer hover:shadow-xl hover:shadow-gaming-gold/20 transition-all duration-300"
+                     data-fruit="dragon" data-mock="true">
+                    <!-- High-resolution Dragon fruit image from game -->
+                    <img src="https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=300" 
+                         alt="Dragon Fruit" class="w-full h-32 object-cover rounded-lg mb-4" data-mock-image="true" data-implementation="Use actual Dragon fruit game asset">
+                    <div class="flex justify-between items-start mb-2">
+                        <h4 class="font-bold text-lg">Dragon</h4>
+                        <span class="trend-up"><i class="fas fa-arrow-up text-sm"></i></span>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Trading Value:</span>
+                            <span class="text-gaming-gold font-bold">555M</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Physical Value:</span>
+                            <span class="text-gray-300">15M</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Rarity:</span>
+                            <span class="text-gaming-gold">Mythical</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-white/10">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-gray-400">Market Trend</span>
+                            <span class="text-xs trend-up">↗ Rising</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="fruit-card glass-morphism rounded-xl p-6 rarity-mythical cursor-pointer hover:shadow-xl hover:shadow-gaming-gold/20 transition-all duration-300"
+                     data-fruit="kitsune" data-mock="true">
+                    <!-- High-resolution Kitsune fruit image -->
+                    <img src="https://images.unsplash.com/photo-1518709268805-4e9042af2176?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=300" 
+                         alt="Kitsune Fruit" class="w-full h-32 object-cover rounded-lg mb-4" data-mock-image="true" data-implementation="Use actual Kitsune fruit game asset">
+                    <div class="flex justify-between items-start mb-2">
+                        <h4 class="font-bold text-lg">Kitsune</h4>
+                        <span class="trend-up"><i class="fas fa-arrow-up text-sm"></i></span>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Trading Value:</span>
+                            <span class="text-gaming-gold font-bold">500M</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Physical Value:</span>
+                            <span class="text-gray-300">8M</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Rarity:</span>
+                            <span class="text-gaming-gold">Mythical</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-white/10">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-gray-400">Market Trend</span>
+                            <span class="text-xs trend-up">↗ Rising</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Popular Legendary Fruits -->
+                <div class="fruit-card glass-morphism rounded-xl p-6 rarity-legendary cursor-pointer hover:shadow-xl hover:shadow-gaming-purple/20 transition-all duration-300"
+                     data-fruit="buddha" data-mock="true">
+                    <!-- High-resolution Buddha fruit image -->
+                    <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=300" 
+                         alt="Buddha Fruit" class="w-full h-32 object-cover rounded-lg mb-4" data-mock-image="true" data-implementation="Use actual Buddha fruit game asset">
+                    <div class="flex justify-between items-start mb-2">
+                        <h4 class="font-bold text-lg">Buddha</h4>
+                        <span class="trend-stable"><i class="fas fa-minus text-sm"></i></span>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Trading Value:</span>
+                            <span class="text-gaming-purple font-bold">10M</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Physical Value:</span>
+                            <span class="text-gray-300">1.2M</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Rarity:</span>
+                            <span class="text-gaming-purple">Legendary</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-white/10">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-gray-400">Market Trend</span>
+                            <span class="text-xs trend-stable">→ Stable</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="fruit-card glass-morphism rounded-xl p-6 rarity-legendary cursor-pointer hover:shadow-xl hover:shadow-gaming-purple/20 transition-all duration-300"
+                     data-fruit="shadow" data-mock="true">
+                    <!-- High-resolution Shadow fruit image -->
+                    <img src="https://images.unsplash.com/photo-1502134249126-9f3755a50d78?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=300" 
+                         alt="Shadow Fruit" class="w-full h-32 object-cover rounded-lg mb-4" data-mock-image="true" data-implementation="Use actual Shadow fruit game asset">
+                    <div class="flex justify-between items-start mb-2">
+                        <h4 class="font-bold text-lg">Shadow</h4>
+                        <span class="trend-up"><i class="fas fa-arrow-up text-sm"></i></span>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Trading Value:</span>
+                            <span class="text-gaming-purple font-bold">8.5M</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Physical Value:</span>
+                            <span class="text-gray-300">2.9M</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Rarity:</span>
+                            <span class="text-gaming-purple">Legendary</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-white/10">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-gray-400">Market Trend</span>
+                            <span class="text-xs trend-up">↗ Rising</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Popular Rare Fruits -->
+                <div class="fruit-card glass-morphism rounded-xl p-6 rarity-rare cursor-pointer hover:shadow-xl hover:shadow-gaming-blue/20 transition-all duration-300"
+                     data-fruit="blizzard" data-mock="true">
+                    <!-- High-resolution Blizzard fruit image -->
+                    <img src="https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=300" 
+                         alt="Blizzard Fruit" class="w-full h-32 object-cover rounded-lg mb-4" data-mock-image="true" data-implementation="Use actual Blizzard fruit game asset">
+                    <div class="flex justify-between items-start mb-2">
+                        <h4 class="font-bold text-lg">Blizzard</h4>
+                        <span class="trend-up"><i class="fas fa-arrow-up text-sm"></i></span>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Trading Value:</span>
+                            <span class="text-gaming-blue font-bold">5.2M</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Physical Value:</span>
+                            <span class="text-gray-300">2.4M</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Rarity:</span>
+                            <span class="text-gaming-blue">Rare</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-white/10">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-gray-400">Market Trend</span>
+                            <span class="text-xs trend-up">↗ Rising</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="fruit-card glass-morphism rounded-xl p-6 rarity-rare cursor-pointer hover:shadow-xl hover:shadow-gaming-blue/20 transition-all duration-300"
+                     data-fruit="magma" data-mock="true">
+                    <!-- High-resolution Magma fruit image -->
+                    <img src="https://images.unsplash.com/photo-1549317336-206569e8475c?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=300" 
+                         alt="Magma Fruit" class="w-full h-32 object-cover rounded-lg mb-4" data-mock-image="true" data-implementation="Use actual Magma fruit game asset">
+                    <div class="flex justify-between items-start mb-2">
+                        <h4 class="font-bold text-lg">Magma</h4>
+                        <span class="trend-stable"><i class="fas fa-minus text-sm"></i></span>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Trading Value:</span>
+                            <span class="text-gaming-blue font-bold">3.8M</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Physical Value:</span>
+                            <span class="text-gray-300">850K</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Rarity:</span>
+                            <span class="text-gaming-blue">Rare</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-white/10">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-gray-400">Market Trend</span>
+                            <span class="text-xs trend-stable">→ Stable</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Common/Uncommon Examples -->
+                <div class="fruit-card glass-morphism rounded-xl p-6 rarity-uncommon cursor-pointer hover:shadow-xl hover:shadow-gaming-success/20 transition-all duration-300"
+                     data-fruit="diamond" data-mock="true">
+                    <!-- High-resolution Diamond fruit image -->
+                    <img src="https://images.unsplash.com/photo-1617791160536-598cf32026fb?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=300" 
+                         alt="Diamond Fruit" class="w-full h-32 object-cover rounded-lg mb-4" data-mock-image="true" data-implementation="Use actual Diamond fruit game asset">
+                    <div class="flex justify-between items-start mb-2">
+                        <h4 class="font-bold text-lg">Diamond</h4>
+                        <span class="trend-down"><i class="fas fa-arrow-down text-sm"></i></span>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Trading Value:</span>
+                            <span class="text-gaming-success font-bold">600K</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Physical Value:</span>
+                            <span class="text-gray-300">600K</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Rarity:</span>
+                            <span class="text-gaming-success">Uncommon</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-white/10">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-gray-400">Market Trend</span>
+                            <span class="text-xs trend-down">↘ Falling</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="fruit-card glass-morphism rounded-xl p-6 rarity-common cursor-pointer hover:shadow-xl hover:shadow-gray-500/20 transition-all duration-300"
+                     data-fruit="rocket" data-mock="true">
+                    <!-- High-resolution Rocket fruit image -->
+                    <img src="https://images.unsplash.com/photo-1516849677043-ef67c9557e16?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=300" 
+                         alt="Rocket Fruit" class="w-full h-32 object-cover rounded-lg mb-4" data-mock-image="true" data-implementation="Use actual Rocket fruit game asset">
+                    <div class="flex justify-between items-start mb-2">
+                        <h4 class="font-bold text-lg">Rocket</h4>
+                        <span class="trend-stable"><i class="fas fa-minus text-sm"></i></span>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Trading Value:</span>
+                            <span class="text-gray-400 font-bold">5K</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Physical Value:</span>
+                            <span class="text-gray-300">5K</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Rarity:</span>
+                            <span class="text-gray-400">Common</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-white/10">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-gray-400">Market Trend</span>
+                            <span class="text-xs trend-stable">→ Stable</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_MAP )) -->
+
+            <!-- Load More Button -->
+            <div class="text-center mt-8">
+                <button class="bg-gaming-slate/50 hover:bg-gaming-slate/70 border border-white/10 hover:border-gaming-blue px-6 py-3 rounded-lg font-medium transition-all duration-300"
+                        data-event="click:loadMoreFruits" data-implementation="Load additional fruits from database">
+                    <i class="fas fa-plus mr-2"></i>
+                    Load More Fruits (33 remaining)
+                </button>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: FruitDatabase -->
+
+        <!-- @COMPONENT: MarketTrends [trending information and insights] -->
+        <section id="trends" class="mb-12">
+            <div class="text-center mb-8">
+                <h3 class="text-3xl font-bold mb-4 bg-gradient-to-r from-gaming-blue to-gaming-gold bg-clip-text text-transparent">
+                    Market Trends & Insights
+                </h3>
+                <p class="text-gray-400">Stay ahead of the trading market with real-time insights and predictions</p>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-8">
+                <!-- Top Gainers -->
+                <div class="glass-morphism rounded-xl p-6">
+                    <h4 class="text-xl font-bold mb-6 flex items-center">
+                        <i class="fas fa-trending-up text-gaming-success mr-3"></i>
+                        Top Gainers (24h)
+                    </h4>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-3 bg-gaming-slate/30 rounded-lg" data-mock="true">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-gaming-gold rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-dragon text-white text-sm"></i>
+                                </div>
+                                <div>
+                                    <div class="font-medium">Dragon</div>
+                                    <div class="text-sm text-gray-400">Mythical</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-gaming-success font-bold">+15.2%</div>
+                                <div class="text-sm text-gray-400">555M</div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center justify-between p-3 bg-gaming-slate/30 rounded-lg" data-mock="true">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-gaming-gold rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-paw text-white text-sm"></i>
+                                </div>
+                                <div>
+                                    <div class="font-medium">Kitsune</div>
+                                    <div class="text-sm text-gray-400">Mythical</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-gaming-success font-bold">+12.8%</div>
+                                <div class="text-sm text-gray-400">500M</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 bg-gaming-slate/30 rounded-lg" data-mock="true">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-gaming-blue rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-snowflake text-white text-sm"></i>
+                                </div>
+                                <div>
+                                    <div class="font-medium">Blizzard</div>
+                                    <div class="text-sm text-gray-400">Rare</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-gaming-success font-bold">+8.4%</div>
+                                <div class="text-sm text-gray-400">5.2M</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top Losers -->
+                <div class="glass-morphism rounded-xl p-6">
+                    <h4 class="text-xl font-bold mb-6 flex items-center">
+                        <i class="fas fa-trending-down text-gaming-danger mr-3"></i>
+                        Top Losers (24h)
+                    </h4>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-3 bg-gaming-slate/30 rounded-lg" data-mock="true">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-gaming-success rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-gem text-white text-sm"></i>
+                                </div>
+                                <div>
+                                    <div class="font-medium">Diamond</div>
+                                    <div class="text-sm text-gray-400">Uncommon</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-gaming-danger font-bold">-6.7%</div>
+                                <div class="text-sm text-gray-400">600K</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 bg-gaming-slate/30 rounded-lg" data-mock="true">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-gaming-success rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-heart text-white text-sm"></i>
+                                </div>
+                                <div>
+                                    <div class="font-medium">Love</div>
+                                    <div class="text-sm text-gray-400">Uncommon</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-gaming-danger font-bold">-4.2%</div>
+                                <div class="text-sm text-gray-400">800K</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 bg-gaming-slate/30 rounded-lg" data-mock="true">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-gray-600 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-rocket text-white text-sm"></i>
+                                </div>
+                                <div>
+                                    <div class="font-medium">Rocket</div>
+                                    <div class="text-sm text-gray-400">Common</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-gaming-danger font-bold">-2.1%</div>
+                                <div class="text-sm text-gray-400">5K</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Market Insights -->
+            <div class="grid md:grid-cols-3 gap-6 mt-8">
+                <div class="glass-morphism rounded-xl p-6 text-center">
+                    <div class="w-16 h-16 bg-gradient-to-br from-gaming-blue to-gaming-purple rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-chart-line text-2xl"></i>
+                    </div>
+                    <h5 class="font-bold text-lg mb-2">Market Activity</h5>
+                    <div class="text-2xl font-bold text-gaming-gold mb-2" data-mock="true">87%</div>
+                    <p class="text-sm text-gray-400">Trading volume is up this week</p>
+                </div>
+
+                <div class="glass-morphism rounded-xl p-6 text-center">
+                    <div class="w-16 h-16 bg-gradient-to-br from-gaming-success to-gaming-blue rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-users text-2xl"></i>
+                    </div>
+                    <h5 class="font-bold text-lg mb-2">Active Traders</h5>
+                    <div class="text-2xl font-bold text-gaming-gold mb-2" data-mock="true">12.4K</div>
+                    <p class="text-sm text-gray-400">Traders online right now</p>
+                </div>
+
+                <div class="glass-morphism rounded-xl p-6 text-center">
+                    <div class="w-16 h-16 bg-gradient-to-br from-gaming-gold to-gaming-purple rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-fire text-2xl"></i>
+                    </div>
+                    <h5 class="font-bold text-lg mb-2">Hottest Fruit</h5>
+                    <div class="text-lg font-bold text-gaming-gold mb-2" data-mock="true">Dragon</div>
+                    <p class="text-sm text-gray-400">Most traded this hour</p>
+                </div>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: MarketTrends -->
+
+        <!-- @COMPONENT: TradingTips [educational content and guides] -->
+        <section class="mb-12">
+            <div class="glass-morphism rounded-xl p-8">
+                <h3 class="text-2xl font-bold mb-6 flex items-center">
+                    <i class="fas fa-lightbulb text-gaming-gold mr-3"></i>
+                    Pro Trading Tips
+                </h3>
+                
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                        <h4 class="font-bold text-lg mb-4 text-gaming-blue">Essential Rules</h4>
+                        <ul class="space-y-3 text-gray-300">
+                            <li class="flex items-start space-x-2">
+                                <i class="fas fa-check-circle text-gaming-success mt-1"></i>
+                                <span>Always verify the 40% difference rule before trading</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <i class="fas fa-check-circle text-gaming-success mt-1"></i>
+                                <span>Check multiple value sources for accuracy</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <i class="fas fa-check-circle text-gaming-success mt-1"></i>
+                                <span>Consider market trends before making offers</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <i class="fas fa-check-circle text-gaming-success mt-1"></i>
+                                <span>Maximum 5 trades per 12-hour period</span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-bold text-lg mb-4 text-gaming-purple">Advanced Strategies</h4>
+                        <ul class="space-y-3 text-gray-300">
+                            <li class="flex items-start space-x-2">
+                                <i class="fas fa-star text-gaming-gold mt-1"></i>
+                                <span>Focus on rising fruits for better long-term value</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <i class="fas fa-star text-gaming-gold mt-1"></i>
+                                <span>Avoid overpriced fruits like Diamond and Love</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <i class="fas fa-star text-gaming-gold mt-1"></i>
+                                <span>Use permanent fruits for consistent value retention</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <i class="fas fa-star text-gaming-gold mt-1"></i>
+                                <span>Time your trades during peak player activity</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: TradingTips -->
+    </main>
+
+    <!-- @COMPONENT: Footer [site information and links] -->
+    <footer class="relative z-10 glass-morphism border-t border-white/10 mt-16">
+        <div class="container mx-auto px-4 py-8">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-8 h-8 bg-gradient-to-br from-gaming-blue to-gaming-purple rounded-lg flex items-center justify-center">
+                            <i class="fas fa-calculator text-white text-sm"></i>
+                        </div>
+                        <h4 class="font-bold">Blox Fruits Calculator</h4>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-4">
+                        The most accurate and up-to-date trading calculator for Blox Fruits. Built by traders, for traders.
+                    </p>
+                    <div class="text-xs text-gray-500">
+                        Last Updated: <span data-bind="lastUpdated" data-mock="true">August 23, 2025</span>
+                    </div>
+                </div>
+                
+                <div>
+                    <h5 class="font-bold mb-4">Quick Links</h5>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#calculator" class="hover:text-gaming-blue transition-colors">Trade Calculator</a></li>
+                        <li><a href="#values" class="hover:text-gaming-blue transition-colors">Fruit Values</a></li>
+                        <li><a href="#trends" class="hover:text-gaming-blue transition-colors">Market Trends</a></li>
+                        <li><a href="#" class="hover:text-gaming-blue transition-colors">Trading Guide</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h5 class="font-bold mb-4">Resources</h5>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="https://bloxfruitsvalues.com/" class="hover:text-gaming-blue transition-colors" target="_blank">BloxFruitsValues.com</a></li>
+                        <li><a href="https://fruityblox.com/" class="hover:text-gaming-blue transition-colors" target="_blank">FruityBlox</a></li>
+                        <li><a href="#" class="hover:text-gaming-blue transition-colors">Trading Discord</a></li>
+                        <li><a href="#" class="hover:text-gaming-blue transition-colors">API Documentation</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h5 class="font-bold mb-4">Connect</h5>
+                    <div class="flex space-x-3">
+                        <a href="#" class="w-8 h-8 bg-gaming-slate/50 rounded-lg flex items-center justify-center hover:bg-gaming-blue transition-colors">
+                            <i class="fab fa-discord text-sm"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8 bg-gaming-slate/50 rounded-lg flex items-center justify-center hover:bg-gaming-blue transition-colors">
+                            <i class="fab fa-twitter text-sm"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8 bg-gaming-slate/50 rounded-lg flex items-center justify-center hover:bg-gaming-blue transition-colors">
+                            <i class="fab fa-youtube text-sm"></i>
+                        </a>
+                    </div>
+                    <div class="mt-4 text-xs text-gray-500">
+                        <p>Not affiliated with Roblox Corporation</p>
+                        <p>Blox Fruits is a trademark of Gamer Robot Inc.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-white/10 mt-8 pt-8 text-center text-sm text-gray-400">
+                <p>&copy; 2025 Blox Fruits Calculator. Built for the community.</p>
+            </div>
+        </div>
+    </footer>
+    <!-- @END_COMPONENT: Footer -->
+
+    <script>
+        (function() {
+            // TODO: Implement business logic, API calls, and state management
+            
+            // Simple interactive enhancements (no business logic)
+            const fruitCards = document.querySelectorAll('.fruit-card');
+            fruitCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    // TODO: Add fruit to selected offer/request arrays
+                    console.log('Fruit selected:', this.dataset.fruit);
+                });
+            });
+
+            // Search functionality placeholder
+            const searchInputs = document.querySelectorAll('input[type="text"]');
+            searchInputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    // TODO: Implement fruit filtering logic
+                    console.log('Searching for:', this.value);
+                });
+            });
+
+            // Filter functionality placeholder  
+            const selects = document.querySelectorAll('select');
+            selects.forEach(select => {
+                select.addEventListener('change', function() {
+                    // TODO: Implement filtering logic
+                    console.log('Filter changed:', this.value);
+                });
+            });
+
+            // Calculate trade button
+            const calculateButton = document.querySelector('[data-event="click:calculateTrade"]');
+            if (calculateButton) {
+                calculateButton.addEventListener('click', function() {
+                    // TODO: Implement trade calculation with 40% rule validation
+                    console.log('Calculate trade clicked');
+                });
+            }
+
+            // Smooth scrolling for navigation links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
